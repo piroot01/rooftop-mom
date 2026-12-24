@@ -38,8 +38,9 @@ classdef (TestTags = {'Slow'}) EstimateSolverTest < unit.solver.Base
                 setting.restart, 30);
 
             % The estimate of GMRES holds half its basis once more for the first touch of fresh memory, which not every
-            % solve shows; without it the peak is about 0.72 of the estimate.
-            testCase.verifyLessThanOrEqual(peak, estimate);
+            % solve shows; without it the peak is about 0.72 of the estimate. The process also allocates a few 100 kB
+            % besides the vectors.
+            testCase.verifyLessThanOrEqual(peak, 1.02 * estimate);
             testCase.verifyGreaterThanOrEqual(peak, 0.7 * estimate);
         end
     end
