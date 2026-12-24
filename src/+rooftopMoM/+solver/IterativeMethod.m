@@ -48,7 +48,7 @@ classdef (Abstract) IterativeMethod
                 numel(rightHandSide), method, obj.tolerance_, obj.maxIterationCount_);
 
             if any(rightHandSide)
-                [solution, converged, residualNorms] = obj.iterate_(apply, rightHandSide, initialGuess);
+                [solution, converged, residualNorms] = obj.iterate_(operator, rightHandSide, initialGuess);
                 residualNorm = norm(rightHandSide - apply(solution)) / norm(rightHandSide);
             else
                 % The relative residual of a zero right-hand side is not defined; its solution is zero.
@@ -73,6 +73,6 @@ classdef (Abstract) IterativeMethod
     methods (Abstract, Access = protected)
         % iterate_: Returns the solution, whether it converged, and the relative residual norms monitored from the
         %   initial guess to the last iteration. The right-hand side is not zero.
-        [solution, converged, residualNorms] = iterate_(obj, apply, rightHandSide, initialGuess);
+        [solution, converged, residualNorms] = iterate_(obj, operator, rightHandSide, initialGuess);
     end
 end

@@ -29,7 +29,7 @@ classdef GeneralizedMinimumResidual < rooftopMoM.solver.IterativeMethod
     end
 
     methods (Access = protected)
-        [solution, converged, residualNorms] = iterate_(obj, apply, rightHandSide, initialGuess);
+        [solution, converged, residualNorms] = iterate_(obj, operator, rightHandSide, initialGuess);
     end
 
     methods (Access = private)

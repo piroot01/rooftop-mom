@@ -9,11 +9,12 @@ classdef ConjugateGradient < rooftopMoM.solver.IterativeMethod
     end
 
     methods (Access = protected)
-        function [solution, converged, residualNorms] = iterate_(obj, apply, rightHandSide, initialGuess)
+        function [solution, converged, residualNorms] = iterate_(obj, operator, rightHandSide, initialGuess)
         % iterate_: Runs the COCG iteration, see rooftopMoM.solver.IterativeMethod.
 
             logger = rooftopMoM.logging.Logger.instance();
             isTrace = logger.isEnabled(rooftopMoM.logging.LogLevel.TRACE);
+            apply = rooftopMoM.solver.utils.convertToHandle(operator);
             rightHandSideNorm = norm(rightHandSide);
 
             if isempty(initialGuess)

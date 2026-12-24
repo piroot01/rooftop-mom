@@ -1,8 +1,9 @@
-function [solution, converged, residualNorms] = iterate_(obj, apply, rightHandSide, initialGuess)
+function [solution, converged, residualNorms] = iterate_(obj, operator, rightHandSide, initialGuess)
 % iterate_: Runs the restarted GMRES, see rooftopMoM.solver.IterativeMethod.
 
     logger = rooftopMoM.logging.Logger.instance();
     isTrace = logger.isEnabled(rooftopMoM.logging.LogLevel.TRACE);
+    apply = rooftopMoM.solver.utils.convertToHandle(operator);
     count = numel(rightHandSide);
     cycleLength = min([obj.restart_, count, obj.maxIterationCount_]);
 
