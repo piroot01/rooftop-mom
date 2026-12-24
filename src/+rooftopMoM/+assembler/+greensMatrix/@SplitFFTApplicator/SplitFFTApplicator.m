@@ -5,37 +5,39 @@ classdef SplitFFTApplicator < rooftopMoM.assembler.greensMatrix.Applicator
 %   transforms of the first split direction are shared by two subbands (24 FFTs in total), which keeps more arrays
 %   alive than the LeanSplitFFTApplicator.
 
-    properties (Access = protected)
-        % Odd subband modulations in the x (column) and the y (row) direction, and their complex conjugates.
+    properties (Access = private)
+        % Odd subband modulations in the x (column) and the y (row) direction.
         modulationX_;
         modulationY_;
-        demodulationX_;
-        demodulationY_;
     end
 
     methods
         function obj = SplitFFTApplicator(rooftops, spectra, content)
             obj@rooftopMoM.assembler.greensMatrix.Applicator(rooftops, spectra, content);
 
-            [fftSizeX, fftSizeY] = spectra(1).gridSize();
-            obj.modulationX_ = rooftopMoM.assembler.greensMatrix.utils.generateSubbandModulation(fftSizeX, 1);
-            obj.modulationY_ = rooftopMoM.assembler.greensMatrix.utils.generateSubbandModulation(fftSizeY, 2);
-            obj.demodulationX_ = conj(obj.modulationX_);
-            obj.demodulationY_ = conj(obj.modulationY_);
+            [sizeX, sizeY] = spectra(1).gridSize();
+            obj.modulationX_ = rooftopMoM.assembler.greensMatrix.utils.generateSubbandModulation(sizeX, 1);
+            obj.modulationY_ = rooftopMoM.assembler.greensMatrix.utils.generateSubbandModulation(sizeY, 2);
         end
     end
 
     methods
-        output = apply(obj, input);
+        function buffers = createBuffers(obj)
+        % createBuffers: Returns the grids of the spectrum, and empty places for those of the total and of one subband
+        %   and for the work array of the multiplication.
+
+            empty = cell(1, numel(obj.directions_));
+            buffers = {empty, obj.createGrids_(), empty, []};
+        end
+
+        buffers = compute(obj, input, buffers);
     end
 
     methods (Static)
         bytes = estimateWorkingMemory(rooftops, sizeX, sizeY, content);
     end
 
-    methods (Access = protected)
-        output = applySingleDirection_(obj, input, evenBlock, oddBlock, modulation, demodulation);
-
-        output = applyBothDirections_(obj, input);
+    methods (Access = private)
+        [grids, work] = applySubband_(obj, grids, work, parityX, parityY);
     end
 end

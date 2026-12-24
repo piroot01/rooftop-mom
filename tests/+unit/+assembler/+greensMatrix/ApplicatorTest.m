@@ -51,15 +51,14 @@ classdef ApplicatorTest < unit.Base
             testCase.verifyEqual(product.join(grids), vector);
         end
 
-        function testPeakMemoryOfTheLeanProductMatchesTheEstimate(testCase)
+        function testPeakMemoryMatchesTheEstimate(testCase, applicator)
             % Linux keeps the peak resident memory of the process and resets it on request.
             testCase.assumeTrue(isfile('/proc/self/clear_refs'), 'The peak memory is read from Linux /proc only.');
 
             % On this grid all arrays exceed 32 MB, so the C library returns them to the system when they are freed and
             % the peak counts every one of them.
             rooftops = testCase.createRooftops(1440, 1500, 0.1, 0.1, 1);
-            generators = testCase.createRandomGenerators(rooftops);
-            product = testCase.createProduct('LeanSplitFFTApplicator', rooftops, generators);
+            product = testCase.createProduct(applicator, rooftops, testCase.createRandomGenerators(rooftops));
             input = complex(randn(rooftops.count(), 1), 1);
 
             % A first product loads the code and the plans of the FFTs, so only the arrays remain to be measured.

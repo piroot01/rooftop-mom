@@ -1,6 +1,6 @@
 function bytes = estimateWorkingMemory(~, sizeX, sizeY, content)
-% estimateWorkingMemory: Returns the bytes of the arrays alive at the peak of one product, the output included, for
-%   the subband spectra on a sizeX x sizeY grid.
+% estimateWorkingMemory: Returns the bytes of the arrays alive at the peak of one product, for the subband spectra on a
+%   sizeX x sizeY grid. The output is created after most of the buffers are freed and does not add to the peak.
 %
 %   Inputs:
 %       ~: The rooftops, unused; the peak depends on the grid only.
@@ -10,13 +10,8 @@ function bytes = estimateWorkingMemory(~, sizeX, sizeY, content)
 %   Output:
 %       bytes: Peak memory of one product.
 
-    gridBytes = 16 * sizeX * sizeY;
+    directionCount = 1 + (content == rooftopMoM.basisFunctions.RooftopContent.BOTH);
 
-    if content == rooftopMoM.basisFunctions.RooftopContent.BOTH
-        % Both inputs, the first-level spectra and subbands, the mixed x output and the mixing temporary of y.
-        bytes = 8 * gridBytes;
-    else
-        % The input copy, its transform and the output of the even subband.
-        bytes = 3 * gridBytes;
-    end
+    % The total, the spectrum and the subband of every direction, and the work array of the multiplication.
+    bytes = 16 * sizeX * sizeY * (3 * directionCount + 1);
 end

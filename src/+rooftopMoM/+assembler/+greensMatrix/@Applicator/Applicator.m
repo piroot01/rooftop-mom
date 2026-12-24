@@ -77,6 +77,16 @@ classdef (Abstract) Applicator
         vector = join(obj, grids);
     end
 
+    methods (Abstract)
+        % createBuffers: Returns the buffers of compute, a cell whose first element will be the grids of the product.
+        %   Arrays that are first written as a whole may be left empty, so their creation costs nothing.
+        buffers = createBuffers(obj);
+
+        % compute: Returns the buffers with the product in the first of them. The input is an Nx1 vector of rooftop
+        %   coefficients or its grids from split. The elements of the product without a rooftop are not cleared.
+        buffers = compute(obj, input, buffers);
+    end
+
     methods (Abstract, Static)
         % estimateWorkingMemory: Returns the bytes of the arrays alive at the peak of one product, the output included,
         %   for the spectra on a sizeX x sizeY grid, before any spectra exist.
