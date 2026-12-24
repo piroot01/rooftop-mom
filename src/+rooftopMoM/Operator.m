@@ -13,8 +13,9 @@ classdef Operator < rooftopMoM.Product
         %   Optional name-value inputs:
         %       'product': How the product is computed (default 'splitFFT'):
         %           'fft': FFTs of the circulant embedding, about twice the grid size in every direction.
-        %           'splitFFT': FFTs of the grid size only, in less memory than 'fft'. The fastest for large grids, from
-        %               about 2000 x 2000 faces up.
+        %           'splitFFT': FFTs of the grid size only, in less memory than 'fft'. The fastest for large grids: from
+        %               about 512 x 512 faces up if the numbers of faces have no prime factor above 7, else from about
+        %               2000 x 2000.
         %           'leanSplitFFT': The split FFT in the least memory, about a quarter of 'fft', but slower than
         %               'splitFFT'.
         %       'modifier': Function handle applied to every generator, e.g. @real or @imag for the real or the
