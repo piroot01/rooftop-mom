@@ -3,7 +3,7 @@ classdef EstimateMemoryTest < unit.Base
 
     properties (TestParameter)
         % countX, countY: plates, strips, the smallest plate and sizes that need a larger fast FFT.
-        grid = {[4, 3], [7, 1], [1, 6], [2, 2], [9, 5], [13, 11]};
+        grid = {[4, 3], [7, 1], [1, 6], [2, 2], [9, 5], [13, 11], [12, 23]};
         product = {'fft', 'splitFFT', 'leanSplitFFT'};
     end
 

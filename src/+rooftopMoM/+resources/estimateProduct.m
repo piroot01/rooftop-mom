@@ -16,8 +16,8 @@ function [stored, working] = estimateProduct(rooftops, product)
     blockCount = 1 + 3 * (content == rooftopMoM.basisFunctions.RooftopContent.BOTH);
 
     if strcmp(product, 'fft')
-        % The circulant embedding mirrors every direction with more than one face onto 2 * count - 2 points.
-        sizes = max(2 * counts - 2, 1);
+        % The circulant embedding mirrors every direction with more than one face onto at least 2 * count - 2 points.
+        sizes = arrayfun(@rooftopMoM.assembler.greensMatrix.utils.generateFastFFTSize, max(2 * counts - 2, 1));
         subbandCount = 1;
     else
         % Every direction with more than one face splits into two subbands of a fast FFT size.
