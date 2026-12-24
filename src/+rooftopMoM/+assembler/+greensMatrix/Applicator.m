@@ -4,7 +4,10 @@ classdef (Abstract) Applicator
 
     properties (Access = protected)
         rooftops_ rooftopMoM.basisFunctions.UniformRooftops;
-        spectra_ rooftopMoM.assembler.greensMatrix.Spectra;
+
+        % Spectra, an array of them for the subbands, or CompactSpectra.
+        spectra_;
+
         content_ rooftopMoM.basisFunctions.RooftopContent;
     end
 

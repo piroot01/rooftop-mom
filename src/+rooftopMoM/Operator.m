@@ -15,7 +15,8 @@ classdef Operator < rooftopMoM.Product
         %           'fft': FFTs of the circulant embedding, about twice the grid size in every direction.
         %           'splitFFT': FFTs of the grid size only, in less memory than 'fft'. The fastest for large grids, from
         %               about 2000 x 2000 faces up.
-        %           'leanSplitFFT': The split FFT in less working memory, but slower.
+        %           'leanSplitFFT': The split FFT in the least memory, about a quarter of 'fft', but slower than
+        %               'splitFFT'.
         %       'modifier': Function handle applied to every generator, e.g. @real or @imag for the real or the
         %           imaginary part of the Green's matrix (default none).
 
@@ -44,7 +45,7 @@ classdef Operator < rooftopMoM.Product
                     applicator = rooftopMoM.assembler.greensMatrix.SplitFFTApplicator(rooftops, spectra, ...
                         generators.content());
                 case 'leanSplitFFT'
-                    spectra = rooftopMoM.assembler.greensMatrix.utils.generateSubbandSpectra(generators, sizeX, sizeY);
+                    spectra = rooftopMoM.assembler.greensMatrix.utils.generateCompactSpectra(generators);
                     applicator = rooftopMoM.assembler.greensMatrix.LeanSplitFFTApplicator(rooftops, spectra, ...
                         generators.content());
             end

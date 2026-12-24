@@ -69,12 +69,15 @@ classdef (Abstract) Base < matlab.unittest.TestCase
 
             primitive = rooftops.primitive();
 
-            if strcmp(name, 'FFTApplicator')
-                spectra = rooftopMoM.assembler.greensMatrix.utils.generateEmbeddingSpectra(generators, ...
-                    primitive.sizeX(), primitive.sizeY());
-            else
-                spectra = rooftopMoM.assembler.greensMatrix.utils.generateSubbandSpectra(generators, ...
-                    primitive.sizeX(), primitive.sizeY());
+            switch name
+                case 'FFTApplicator'
+                    spectra = rooftopMoM.assembler.greensMatrix.utils.generateEmbeddingSpectra(generators, ...
+                        primitive.sizeX(), primitive.sizeY());
+                case 'SplitFFTApplicator'
+                    spectra = rooftopMoM.assembler.greensMatrix.utils.generateSubbandSpectra(generators, ...
+                        primitive.sizeX(), primitive.sizeY());
+                case 'LeanSplitFFTApplicator'
+                    spectra = rooftopMoM.assembler.greensMatrix.utils.generateCompactSpectra(generators);
             end
 
             product = feval(['rooftopMoM.assembler.greensMatrix.', name], rooftops, spectra, generators.content());

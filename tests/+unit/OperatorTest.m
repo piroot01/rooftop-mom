@@ -15,9 +15,9 @@ classdef OperatorTest < unit.Base
             testCase.verifyLessThan(norm(operator.apply(input) - matrix * input) / norm(matrix * input), 1e-12);
         end
 
-        function testModifierSelectsAPartOfTheMatrix(testCase)
+        function testModifierSelectsAPartOfTheMatrix(testCase, product)
             problem = testCase.problem_();
-            operator = rooftopMoM.Operator(problem, 'modifier', @imag);
+            operator = rooftopMoM.Operator(problem, 'product', product, 'modifier', @imag);
             matrix = imag(testCase.generateDenseMatrix(problem.generators(), problem.rooftops()));
             input = testCase.input_(problem);
 
