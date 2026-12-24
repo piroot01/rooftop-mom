@@ -42,6 +42,15 @@ classdef (Abstract) Base < matlab.unittest.TestCase
             fclose(fileId);
         end
 
+        function count = readPageFaults(~)
+        % readPageFaults: Returns how many pages of 4 kB of new memory the process has written to so far, its minor page
+        %   faults in the Linux file /proc/self/stat.
+
+            text = fileread('/proc/self/stat');
+            fields = strsplit(extractAfter(text, ') '));
+            count = str2double(fields{8});
+        end
+
         function rooftops = createRooftops(~, countX, countY, sizeX, sizeY, order)
         % createRooftops: Returns the rooftops of a grid with the quadrature of the given order.
 

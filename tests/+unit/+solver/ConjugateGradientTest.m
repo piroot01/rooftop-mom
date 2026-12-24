@@ -63,6 +63,36 @@ classdef ConjugateGradientTest < unit.solver.Base
             testCase.verifyLessThan(preconditioned.iterationCount(), plain.iterationCount() / 2);
         end
 
+        function testOperatorAndPreconditionerMayTakeVectorsInParts(testCase)
+            [matrix, rightHandSide] = testCase.createSymmetricSystem(41);
+            inverse = diag(1 ./ diag(matrix));
+            expected = matrix \ rightHandSide;
+            halves = @unit.solver.HalvedMatrix;
+
+            % Parts are used if both operators offer them, and the solution is a whole vector in every case.
+            for operators = {{matrix, inverse}, {halves(matrix), halves(inverse)}, {halves(matrix), inverse}, ...
+                    {matrix, halves(inverse)}}
+                method = rooftopMoM.solver.PreconditionedConjugateGradient(operators{1}{2}, 1e-10, 100);
+
+                for initialGuess = {[], ones(41, 1)}
+                    solution = method.solve(operators{1}{1}, rightHandSide, initialGuess{1}).solution();
+
+                    testCase.verifyLessThan(norm(solution - expected) / norm(expected), 1e-9);
+                end
+            end
+        end
+
+        function testLeavesItsInputsUnchanged(testCase)
+            % The updates in place must not reach the vectors of the caller.
+            [matrix, rightHandSide] = testCase.createSymmetricSystem(40);
+            initialGuess = complex(ones(40, 1), 1);
+            [vectorBefore, guessBefore] = deal(rightHandSide + 0, initialGuess + 0);
+
+            rooftopMoM.solver.ConjugateGradient(1e-10, 100).solve(matrix, rightHandSide, initialGuess);
+
+            testCase.verifyEqual({rightHandSide, initialGuess}, {vectorBefore, guessBefore});
+        end
+
         function testStopsOnABreakdown(testCase)
             % The first direction b has b.' * A * b = 0, so the step length is infinite.
             output = rooftopMoM.solver.ConjugateGradient(1e-8, 100).solve(diag([1, -1]), [1; 1], []);

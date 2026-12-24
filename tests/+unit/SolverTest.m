@@ -33,6 +33,25 @@ classdef SolverTest < unit.solver.Base
             testCase.verifyLessThan(preconditioned.iterationCount(), plain.iterationCount());
         end
 
+        function testProductsAndFunctionsGiveTheSameSolution(testCase, method)
+            % The solver keeps its vectors in the form of the products only if both operators are products.
+            problem = testCase.problem_();
+            [operator, preconditioner] = deal(rooftopMoM.Operator(problem), rooftopMoM.Preconditioner(problem));
+            excitation = rooftopMoM.Excitation.planeWave(problem);
+            solver = rooftopMoM.Solver('method', method, 'tolerance', 1e-12);
+            solve = @(first, second) solver.solve(first, excitation, 'preconditioner', second).solution();
+            [applyOperator, applyPreconditioner] = deal(@(input) operator.apply(input), ...
+                @(input) preconditioner.apply(input));
+            expected = solve(operator, preconditioner);
+
+            for operators = {{applyOperator, applyPreconditioner}, {operator, applyPreconditioner}, ...
+                    {applyOperator, preconditioner}}
+                solution = solve(operators{1}{:});
+
+                testCase.verifyLessThan(norm(solution - expected) / norm(expected), 1e-9);
+            end
+        end
+
         function testSolvesAPlainSystem(testCase, method)
             % Any matrix works, without a Problem.
             [matrix, rightHandSide] = testCase.createSymmetricSystem(20);
