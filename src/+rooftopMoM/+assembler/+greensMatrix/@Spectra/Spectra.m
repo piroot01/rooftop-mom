@@ -28,6 +28,8 @@ classdef Spectra
 
         bytes = memory(obj);
 
+        [grids, work] = multiply(obj, grids, work);
+
         function blockXX = blockXX(obj)
             blockXX = obj.blockXX_;
         end
