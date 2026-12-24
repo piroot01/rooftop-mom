@@ -73,6 +73,7 @@ classdef Solver
             count = numel(vector);
             checkSize_(operator, count, 'operator');
             checkSize_(options.preconditioner, count, 'preconditioner');
+            checkGrids_(operator, options.preconditioner);
 
             if ~isempty(options.initialGuess) && numel(options.initialGuess) ~= count
                 error('rooftopMoM:solver:sizeMismatch', 'The initial guess must have %d elements.', count);
@@ -140,6 +141,19 @@ function checkSize_(operator, count, name)
     if ~matches
         error('rooftopMoM:solver:sizeMismatch', 'The %s does not match the %d unknowns of the right-hand side.', ...
             name, count);
+    end
+end
+
+function checkGrids_(operator, preconditioner)
+    % Products can match in size but not in their grids, such as those of 2 x 5 and of 5 x 2 faces.
+    if isa(operator, 'rooftopMoM.Product') && isa(preconditioner, 'rooftopMoM.Product')
+        [countX, countY] = operator.problem().mesh().count();
+        [otherCountX, otherCountY] = preconditioner.problem().mesh().count();
+
+        if ~isequal([countX, countY], [otherCountX, otherCountY])
+            error('rooftopMoM:solver:sizeMismatch', ['The operator has a grid of %d x %d faces, but the ' ...
+                'preconditioner one of %d x %d.'], countX, countY, otherCountX, otherCountY);
+        end
     end
 end
 

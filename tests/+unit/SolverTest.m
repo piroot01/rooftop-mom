@@ -53,6 +53,12 @@ classdef SolverTest < unit.solver.Base
                 'rooftopMoM:solver:sizeMismatch');
             testCase.verifyError(@() solver.solve(eye(3), ones(3, 1), 'initialGuess', ones(4, 1)), ...
                 'rooftopMoM:solver:sizeMismatch');
+
+            % The two grids have the same number of rooftops.
+            wide = rooftopMoM.Problem(rooftopMoM.Mesh(2, 5, 0.1, 0.1), 1, 'quadratureOrder', 2);
+            tall = rooftopMoM.Problem(rooftopMoM.Mesh(5, 2, 0.1, 0.1), 1, 'quadratureOrder', 2);
+            testCase.verifyError(@() solver.solve(rooftopMoM.Operator(wide), ones(wide.rooftopCount(), 1), ...
+                'preconditioner', rooftopMoM.Preconditioner(tall)), 'rooftopMoM:solver:sizeMismatch');
         end
 
         function testInvalidInputsRaiseErrors(testCase)
