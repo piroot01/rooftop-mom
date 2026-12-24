@@ -38,19 +38,29 @@ classdef ApplicatorTest < unit.Base
             testCase.verifyGreaterThan(product.workingMemory(), 16 * context.rooftops().count());
         end
 
+        function testJoinReversesSplit(testCase, grid)
+            rooftops = testCase.createRooftops(grid(1), grid(2), grid(3), grid(4), 1);
+            product = testCase.createProduct('SplitFFTApplicator', rooftops, testCase.createRandomGenerators(rooftops));
+            vector = complex((1:rooftops.count()).', 1);
+
+            grids = product.split(vector);
+
+            % One element per face, and only those of the rooftops are not zero.
+            testCase.verifyEqual(cellfun(@numel, grids), repmat(prod(grid(1:2)), size(grids)));
+            testCase.verifyEqual(sum(cellfun(@nnz, grids)), rooftops.count());
+            testCase.verifyEqual(product.join(grids), vector);
+        end
+
         function testPeakMemoryOfTheLeanProductMatchesTheEstimate(testCase)
             % Linux keeps the peak resident memory of the process and resets it on request.
             testCase.assumeTrue(isfile('/proc/self/clear_refs'), 'The peak memory is read from Linux /proc only.');
 
-            % The product does not depend on the values of the generators. On this grid all its arrays exceed 32 MB, so
-            % the C library returns them to the system when they are freed and the peak counts every one of them.
-            [countX, countY] = deal(1024, 1080);
-            rooftops = testCase.createRooftops(countX, countY, 0.1, 0.1, 1);
-            random = @(rows, columns) complex(randn(rows, columns), randn(rows, columns));
-            generators = rooftopMoM.assembler.greensMatrix.Generators(random(countX - 1, countY), ...
-                random(countX, countY - 1), random(countX, countY), rooftops.content());
+            % On this grid all arrays exceed 32 MB, so the C library returns them to the system when they are freed and
+            % the peak counts every one of them.
+            rooftops = testCase.createRooftops(1440, 1500, 0.1, 0.1, 1);
+            generators = testCase.createRandomGenerators(rooftops);
             product = testCase.createProduct('LeanSplitFFTApplicator', rooftops, generators);
-            input = random(rooftops.count(), 1);
+            input = complex(randn(rooftops.count(), 1), 1);
 
             % A first product loads the code and the plans of the FFTs, so only the arrays remain to be measured.
             product.apply(input);

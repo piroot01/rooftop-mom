@@ -63,6 +63,17 @@ classdef (Abstract) Base < matlab.unittest.TestCase
             context = rooftopMoM.assembler.AssemblerContext(rooftops, wavenumber, chunkSize, orders);
         end
 
+        function generators = createRandomGenerators(~, rooftops)
+        % createRandomGenerators: Returns random generators of the sizes the rooftops need, for tests in which their
+        %   values do not matter.
+
+            [rowCountX, columnCountX] = rooftops.gridSize('x');
+            [rowCountY, columnCountY] = rooftops.gridSize('y');
+            random = @(rows, columns) complex(randn(rows, columns), randn(rows, columns));
+            generators = rooftopMoM.assembler.greensMatrix.Generators(random(rowCountX, columnCountX), ...
+                random(rowCountY, columnCountY), random(rowCountY, columnCountX), rooftops.content());
+        end
+
         function product = createProduct(~, name, rooftops, generators)
         % createProduct: Returns the product with the Green's matrix of the applicator class name (without the
         %   package) built from the spectra it needs.

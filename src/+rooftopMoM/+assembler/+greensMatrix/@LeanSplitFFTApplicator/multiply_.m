@@ -1,13 +1,13 @@
-function buffer = multiply_(obj, buffer, parityX, parityY)
+function grids = multiply_(obj, grids, parityX, parityY)
 % multiply_: Multiplies the spectrum of the current by the Green's matrix at the frequencies of one subband.
 %
 %   Inputs:
-%       buffer: sizeX x sizeY x D spectrum of the current, one page per rooftop direction.
+%       grids: 1xD cell of the spectra of the current, sizeX x sizeY arrays.
 %       parityX: 0 or 1, the parity of the frequencies in the x direction.
 %       parityY: 0 or 1, the parity of the frequencies in the y direction.
 %
 %   Output:
-%       buffer: Spectrum of the product.
+%       grids: Spectra of the product.
 %
 %   NOTE: The Green's matrix is M - D.' * E * D with the magnetic part M, the electric part E and the divergence D. At
 %       one frequency, D is the difference d = (1 - conj(shift)) / faceSize of each direction and D.' its conjugate.
@@ -29,7 +29,7 @@ function buffer = multiply_(obj, buffer, parityX, parityY)
 
         for n = 1:numel(obj.directions_)
             direction = obj.directions_(n);
-            current.(direction) = buffer(:, chunk{1}, n);
+            current.(direction) = grids{n}(:, chunk{1});
             charge = charge + difference.(direction) .* current.(direction);
         end
 
@@ -37,7 +37,7 @@ function buffer = multiply_(obj, buffer, parityX, parityY)
 
         for n = 1:numel(obj.directions_)
             direction = obj.directions_(n);
-            buffer(:, chunk{1}, n) = magnetic.(direction)(rows, stored) .* current.(direction) ...
+            grids{n}(:, chunk{1}) = magnetic.(direction)(rows, stored) .* current.(direction) ...
                 - conj(difference.(direction)) .* potential;
         end
     end
