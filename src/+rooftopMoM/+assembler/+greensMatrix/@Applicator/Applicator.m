@@ -75,6 +75,8 @@ classdef (Abstract) Applicator
         end
 
         vector = join(obj, grids);
+
+        [output, grids] = cut(obj, grids);
     end
 
     methods (Abstract)
