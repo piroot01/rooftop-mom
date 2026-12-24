@@ -39,9 +39,16 @@ classdef (Abstract) Product < handle
         end
 
         function applicator = applicator(obj)
-        % applicator: Returns the core product. It skips the checks of apply, so the solvers iterate with it.
+        % applicator: Returns the core product, which skips the checks of apply.
 
             applicator = obj.applicator_;
+        end
+
+        function applicator = bufferedApplicator(obj)
+        % bufferedApplicator: Returns the core product for the iterations of a solver, which keeps its buffers while it
+        %   lives.
+
+            applicator = rooftopMoM.assembler.greensMatrix.BufferedApplicator(obj.applicator_);
         end
 
         function bytes = memory(obj)

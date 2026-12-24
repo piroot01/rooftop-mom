@@ -129,9 +129,9 @@ classdef Resources
             report.solver = rooftopMoM.resources.estimateSolver(rooftops.count(), options.method, ...
                 options.preconditioner, options.restart, options.maxIterationCount);
 
-            % The assembly and the solve do not overlap; within the solve one product runs at a time.
+            % The assembly and the solve do not overlap; within the solve both products keep their buffers.
             report.peak = max(report.generators + report.chunk, report.generators + report.product ...
-                + report.preconditioner + max(report.productWorking, report.preconditionerWorking) + report.solver);
+                + report.productWorking + report.preconditioner + report.preconditionerWorking + report.solver);
 
             toText = @rooftopMoM.resources.utils.formatBytes;
             budget.require(report.peak, sprintf(['The run of %d unknowns (generators %s, chunk %s, product %s + %s ' ...
