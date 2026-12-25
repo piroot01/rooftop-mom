@@ -1,6 +1,7 @@
 % solverForAnySystem: The solver needs only its own module, the memory budget and the logging of the package; it takes
 %   a matrix, a function handle or any object with the method apply. Here it solves the Helmholtz equation with a
 %   little loss on the unit square, whose finite-difference matrix is complex symmetric like the Green's matrix.
+clc; clearvars; close all;
 
 addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src'));
 

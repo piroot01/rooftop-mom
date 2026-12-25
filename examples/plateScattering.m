@@ -1,13 +1,14 @@
 % plateScattering: Monostatic radar cross section of a square plate two wavelengths wide, as the incident plane wave
 %   tilts from normal incidence towards the x axis. Physical optics, a good estimate near normal incidence, is
 %   plotted for comparison.
+clc; clearvars; close all;
 
 addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src'));
 rooftopMoM.Logging.configure('level', 'info');
 
 wavelength = 1;
 side = 2 * wavelength;
-faceCount = 20;
+faceCount = 100;
 mesh = rooftopMoM.Mesh(faceCount, faceCount, side / faceCount, side / faceCount);
 
 % The run may take 1 GB and leaves one core to the rest of the machine; check estimates it before anything is built.
@@ -19,10 +20,10 @@ problem = rooftopMoM.Problem(mesh, 2 * pi / wavelength);
 
 % The product and the preconditioner are built once and serve every angle.
 operator = rooftopMoM.Operator(problem);
-preconditioner = rooftopMoM.Preconditioner(problem);
+preconditioner = rooftopMoM.Preconditioner(problem, "kernel", "superoptimal");
 solver = rooftopMoM.Solver('tolerance', 1e-6);
 
-angles = 0:2:40;
+angles = 0:1:40;
 crossSections = zeros(size(angles));
 current = [];
 
@@ -46,7 +47,12 @@ sincs = sin(phase) ./ phase;
 sincs(phase == 0) = 1;
 opticsCrossSections = 4 * pi * (side^2 / wavelength)^2 * cosd(angles).^2 .* sincs.^2;
 
-plot(angles, 10 * log10(crossSections), 'o', angles, 10 * log10(opticsCrossSections), '-');
+figure;
+plot(angles, 10 * log10(crossSections), '--o', 'LineWidth', 2);
+hold on;
+plot(angles, 10 * log10(opticsCrossSections), '--x', 'LineWidth', 2);
+hold off;
+
 ylim([-20, 30]);
 xlabel('angle of incidence (deg)');
 ylabel('radar cross section (dBsm)');

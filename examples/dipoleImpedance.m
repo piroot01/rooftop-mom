@@ -1,7 +1,10 @@
 % dipoleImpedance: Input impedance of a strip dipole 1 m long and 4 mm wide, fed by a delta gap in its middle, over
 %   frequency. The reactance vanishes a little below the half-wave length.
+clc; clearvars; close all;
 
 addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src'));
+
+rooftopMoM.Logging.configure('level', 'info');
 
 dipoleLength = 1;
 segmentCount = 40;

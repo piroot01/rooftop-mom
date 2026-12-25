@@ -1,5 +1,6 @@
 % productsAndPreconditioners: The settings that trade time for memory, on a plate of 64 x 64 faces. The three
 %   products give the same result at a different cost; the preconditioners differ in the iterations they save.
+clc; clearvars; close all;
 
 addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src'));
 

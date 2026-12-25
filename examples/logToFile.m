@@ -1,6 +1,7 @@
 % logToFile: Every stage of a run reports to one logger. By default only warnings reach the command window; a level
 %   and a file make a run traceable, and the level trace adds a line per iteration and per chunk of the assembly. The
 %   level debug also shows every memory check against the ceiling.
+clc; clearvars; close all;
 
 addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src'));
 
